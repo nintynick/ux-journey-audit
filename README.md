@@ -7,7 +7,7 @@ It suits prototypes built feature by feature, which tend to fail in the same way
 ## Install
 
 ```sh
-git clone https://github.com/nintynick/ux-journey-audit ~/.claude/skills/ux-journey-audit
+git clone https://github.com/nickclarinet/ux-journey-audit ~/.claude/skills/ux-journey-audit
 ```
 
 Then ask Claude Code something like "what should I fix first for usability in this app?", or type `/ux-journey-audit`.
