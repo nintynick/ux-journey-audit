@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX audit</title>
+<!-- Fonts are optional: the CSS falls back to Georgia and system-ui. Remove these two links for a page that must work offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a usability study a product owner reads, then acts on
+   IDEA a research report: journey maps with stations, evidence beside each finding
+   PICTURE one line per journey, each station coloured by its worst problem, dead ends drawn as breaks
+   COLOUR white, ink, ultramarine for structure; carmine blocker, ochre friction, grey polish
+   TYPE Spectral 500 display + Inter text
+   LAYOUT finding and tally across the top, journey map full width beneath; then one reading column with screenshots beside findings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e6f0);--soft:light-dark(#5b5f6b,#a3a6b8);--rule:light-dark(#e3e4ea,#262838);--panel:light-dark(#f5f6f9,#161828);--blue:light-dark(#1d2bd8,#8d97ff);--red:light-dark(#c1121f,#ff6b74);--amb:light-dark(#a35c00,#f0a943);--grey:light-dark(#8a8f9c,#7b7f92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(28px,5vw,56px) 0 8px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+h2{font-size:clamp(26px,3vw,34px);margin:56px 0 12px}
+h3{font-size:22px;margin:32px 0 8px}
+.lede{font-size:18px;max-width:68ch;margin:16px 0 0}
+.meta{color:var(--soft);font-size:14px;margin-top:10px;max-width:80ch}
+.tally{display:flex;flex-wrap:wrap;gap:8px 28px;margin:22px 0 0;font-size:15px}
+.tally b{font-size:28px;font-family:Spectral,serif;font-weight:600;margin-right:6px}
+.k-b{color:var(--red)}.k-f{color:var(--amb)}.k-p{color:var(--grey)}
+.map{margin:28px 0 8px;border-top:2px solid var(--ink);padding-top:18px}
+.route{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start;margin:10px 0 26px}
+.route>h3{margin:0;font-size:20px;padding-top:2px}
+.route>h3 small{display:block;font:13px/1.4 Inter,sans-serif;color:var(--soft);letter-spacing:0;margin-top:4px}
+.line{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.line::before{content:"";position:absolute;left:8px;right:8px;top:9px;height:4px;background:var(--blue);border-radius:2px}
+.st{position:relative;padding-top:30px;font-size:14px;line-height:1.35}
+.st::before{content:"";position:absolute;top:0;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--c)}
+.st.brk::before{border-radius:3px;background:var(--c)}
+.st.brk::after{content:"";position:absolute;top:9px;left:30px;right:-6px;height:4px;background:repeating-linear-gradient(90deg,var(--bg) 0 5px,transparent 5px 10px)}
+.st:last-child::after{display:none}
+.st b{display:block;font-weight:600}
+.st span{color:var(--soft)}
+.st.sb{--c:var(--red)}.st.sf{--c:var(--amb)}.st.sp{--c:var(--grey)}.st.sn{--c:var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid;margin-right:6px;vertical-align:-1px}
+.handoff{font-size:14px;border-left:4px solid var(--red);padding:6px 12px;margin:-8px 0 0 166px;max-width:70ch}
+.toc{display:flex;gap:18px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px;white-space:nowrap}
+.toc a{color:var(--blue);text-decoration:none;flex:none}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:2}}
+p,li{max-width:72ch}
+a{color:var(--blue)}
+code{font-size:13px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.step{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin:22px 0 34px;align-items:start}
+.step.noshot{grid-template-columns:minmax(0,1fr)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+.empty{border:2px dashed var(--red);border-radius:6px;padding:28px;text-align:center;color:var(--red);font-weight:500}
+.step h3{margin-top:0}
+.f{list-style:none;padding:0;margin:10px 0 0}
+.f li{position:relative;padding:0 0 12px 30px;font-size:15px}
+.f li::before{position:absolute;left:0;top:2px;font:600 11px/1 Inter,sans-serif;padding:4px 0;width:22px;text-align:center;border-radius:3px;color:#fff;background:var(--c)}
+.f li.b{--c:var(--red)}.f li.b::before{content:"B"}
+.f li.fr{--c:var(--amb)}.f li.fr::before{content:"F"}
+.f li.p{--c:var(--grey)}.f li.p::before{content:"P"}
+.f .id{font-weight:600;margin-right:4px}
+.f .fix{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.good{background:var(--panel);border-radius:8px;padding:18px 22px;margin:18px 0}
+.good ul{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:13px;color:var(--soft)}
+td:first-child{white-space:nowrap;font-weight:600}
+.st-fixed{color:light-dark(#1f7a4d,#6fd39f);font-weight:600}.st-partly{color:var(--amb);font-weight:600}.st-open{color:var(--soft);font-weight:600}.st-regressed{color:var(--red);font-weight:600}
+.clean{color:var(--soft);font-size:15px;margin:10px 0 0}
+.ask{border-top:2px solid var(--ink);margin-top:56px;padding-top:4px}
+.ask ol li{margin-bottom:10px}
+footer{color:var(--soft);font-size:13px;padding:48px 0 40px}
+@media(max-width:820px){.step{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr)}.handoff{margin-left:0}}
+@media(max-width:600px){
+ .line{grid-auto-flow:row;grid-auto-columns:auto;gap:14px;padding-left:2px}
+ .line::before{left:9px;right:auto;top:8px;bottom:8px;width:4px;height:auto}
+ .st{padding:0 0 0 36px}
+ .st.brk::after{top:22px;left:9px;right:auto;width:4px;height:calc(100% - 8px);background:repeating-linear-gradient(180deg,var(--bg) 0 5px,transparent 5px 10px)}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:block;border:0;padding:2px 0;white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="title"></h1>
+  <p class="lede" id="lede"></p>
+  <p class="meta" id="meta"></p>
+  <div class="tally" id="tally"></div>
+</header>
+<section class="map" aria-label="Journey map">
+  <div class="legend"><span><i style="border-color:var(--red)"></i>Blocker: the journey stops here</span><span><i style="border-color:var(--amb)"></i>Friction: possible, but confusing or silent</span><span><i style="border-color:var(--grey)"></i>Polish</span><span>Square station with a dashed exit: no path forward</span></div>
+  <div id="routes"></div>
+  <p class="handoff" id="handoff" hidden></p>
+</section>
+<nav class="toc" id="toc"></nav>
+<section id="good"><h2>What already works</h2><div class="good"><ul id="goodlist"></ul></div></section>
+<div id="journeys"></div>
+<section id="patterns"><h2 id="patterns-h">Patterns behind most findings</h2><div class="scroll"><table class="stack"><thead><tr><th>Pattern</th><th>What it looks like</th><th>Where</th></tr></thead><tbody id="patternrows"></tbody></table></div></section>
+<section id="plan"><h2>Fix order: unbreak the journeys, then close the loops, then clarify</h2><div class="scroll"><table class="stack"><thead><tr><th>Phase</th><th>Change</th><th>Fixes</th></tr></thead><tbody id="planrows"></tbody></table></div></section>
+<section id="earlier" hidden><h2>Earlier findings: where they stand now</h2><p id="earlier-sum"></p><div class="scroll"><table class="stack"><thead><tr><th>Earlier finding</th><th>Status</th><th>Evidence now</th></tr></thead><tbody id="earlierrows"></tbody></table></div></section>
+<div id="extra"></div>
+<section id="decide" class="ask"><h2>Decisions for you</h2><ol id="decisions"></ol></section>
+<footer id="footer"></footer>
+</div>
+
+<script>
+{
+// Fill in this object; everything on the page renders from it. Text is escaped, except where noted.
+// Severity codes: 'b' blocker, 'fr' friction, 'p' polish. Station severity is the worst finding at that step
+// ('n' for none). brk:1 draws a dead end. sh is a file in shots/; leave it out for a step with no screen.
+const REPORT={
+  title:'The finding, as a sentence (for example: Both core loops break before the payoff)',
+  lede:'Two or three sentences: what breaks for whom, and how cheap the fix is.',
+  meta:'Usability walkthrough of APP, DATA SET, DATE. Journeys walked as NAME (role) and NAME (role). Screenshots from the running app.',
+  handoff:'', // optional: where two journeys should meet but don't
+  good:['What the server or design already gets right, with evidence.'],
+  journeys:[
+    {key:'rater',name:'Rater',goal:'what this person is trying to achieve',heading:'Rater journey: the headline problem for this journey',steps:[
+      {t:'Arrive',s:'fr',sh:'r1-home.jpg',cap:'What they see first.',h:'Short headline for this step',f:[
+        ['fr','R1','What the user experiences, in plain words, with the evidence (count, status code, file:line).','The one-line fix.'],
+      ]},
+      {t:'Follow up',s:'b',brk:1,h:'No screen exists for this step',f:[
+        ['b','R2','What is missing and why it stops the journey.','The fix.'],
+      ]},
+    ]},
+  ],
+  patterns:[['Module-shaped navigation','What it looks like here.','<code>path/to/nav.tsx:7</code>']], // third column may contain markup you write
+  plan:[['1 Unbreak','The change','R2'],['','Next change in the same phase','C1'],['2 Close loops','…','R1'],['3 Clarify','…','…']],
+  // Optional, for re-audits: one row per earlier finding. Status is 'fixed', 'partly', 'open' or 'regressed'.
+  earlier:[], // e.g. ['v1-R3 Inbox is keyboard-only','fixed','Rating page has buttons; walked as a rater.']
+  // Optional extra sections (method notes, appendices): {id, heading, html}. html is markup you write.
+  extra:[],
+  decisions:['<b>A question only the owner can answer?</b> Your recommendation.'], // markup you write
+  footer:'Findings labelled by journey letter. B: blocker, F: friction, P: polish. Note any findings partly caused by demo data.',
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sev={b:'sb',fr:'sf',p:'sp',n:'sn'};
+$('title').textContent=REPORT.title;$('lede').textContent=REPORT.lede;$('meta').textContent=REPORT.meta;$('footer').textContent=REPORT.footer;
+document.title=REPORT.title;
+if(REPORT.handoff){$('handoff').hidden=false;$('handoff').textContent=REPORT.handoff;}
+$('routes').innerHTML=REPORT.journeys.map(j=>`<div class="route"><h3>${esc(j.name)}<small>${esc(j.goal)}</small></h3><div class="line">${j.steps.map(x=>`<div class="st ${sev[x.s]||'sn'}${x.brk?' brk':''}"><b>${esc(x.t)}</b><span>${esc(x.h)}</span></div>`).join('')}</div></div>`).join('');
+$('toc').innerHTML=[['good','What already works'],...REPORT.journeys.map(j=>[j.key,`${j.name} journey`]),['patterns','Patterns'],['plan','Fix order'],...(REPORT.earlier?.length?[['earlier','Earlier findings']]:[]),...(REPORT.extra??[]).map(x=>[x.id,x.heading]),['decide','Decisions for you']].map(([h,l])=>`<a href="#${esc(h)}">${esc(l)}</a>`).join('');
+$('goodlist').innerHTML=REPORT.good.map(g=>`<li>${esc(g)}</li>`).join('');
+$('journeys').innerHTML=REPORT.journeys.map(j=>`<section id="${esc(j.key)}"><h2>${esc(j.heading)}</h2>${j.steps.map((x,n)=>`<div class="step${x.sh||x.brk?'':' noshot'}">${x.sh?`<figure><img src="shots/${esc(x.sh)}" alt="${esc(x.cap||'')}" width="1440" height="900"><figcaption>${esc(x.cap||'')}</figcaption></figure>`:(x.brk?`<div class="empty">No screen for this step</div>`:'')}<div><h3>${n+1}. ${esc(x.t)}: ${esc(x.h)}</h3>${x.f.length?'':'<p class="clean">No problems found at this step.</p>'}<ul class="f">${x.f.map(([k,i,w,fx])=>`<li class="${esc(k)}"><span class="id">${esc(i)}</span>${esc(w)}${fx?`<span class="fix">Fix: ${esc(fx)}</span>`:''}</li>`).join('')}</ul></div></div>`).join('')}</section>`).join('');
+$('patterns-h').textContent=REPORT.patterns.length===1?'The pattern behind most findings':`${REPORT.patterns.length} patterns behind most findings`;
+$('patternrows').innerHTML=REPORT.patterns.map(([a,b,c])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td>${c}</td></tr>`).join('');
+$('planrows').innerHTML=REPORT.plan.map(([a,b,c])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join('');
+const SL={fixed:'Fixed',partly:'Partly fixed',open:'Still open',regressed:'Regressed'};
+if(REPORT.earlier?.length){
+  $('earlier').hidden=false;
+  $('earlierrows').innerHTML=REPORT.earlier.map(([a,st,ev])=>`<tr><td>${esc(a)}</td><td class="st-${esc(st)}">${esc(SL[st]??st)}</td><td>${esc(ev)}</td></tr>`).join('');
+  const c=k=>REPORT.earlier.filter(r=>r[1]===k).length;
+  $('earlier-sum').textContent=`Of ${REPORT.earlier.length} earlier findings: ${c('fixed')} fixed, ${c('partly')} partly fixed, ${c('open')} still open, ${c('regressed')} regressed.`;
+}
+$('extra').innerHTML=(REPORT.extra??[]).map(x=>`<section id="${esc(x.id)}"><h2>${esc(x.heading)}</h2>${x.html}</section>`).join('');
+$('decisions').innerHTML=REPORT.decisions.map(d=>`<li>${d}</li>`).join('');
+const ids={};REPORT.journeys.forEach(j=>j.steps.forEach(x=>x.f.forEach(([k,i])=>{ids[i]=k})));
+const n=k=>Object.values(ids).filter(v=>v===k).length;
+const pl=(k,one,many)=>`<b>${k}</b>${k===1?one:many}`;
+$('tally').innerHTML=`<span class="k-b">${pl(n('b'),'blocker','blockers')}</span><span class="k-f">${pl(n('fr'),'friction','friction')}</span><span class="k-p">${pl(n('p'),'polish','polish')}</span><span style="color:var(--soft)">${pl(REPORT.patterns.length,'pattern','patterns')}</span>`;
+}
+</script>
+</body>
+</html>
