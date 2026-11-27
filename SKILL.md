@@ -36,7 +36,7 @@ If the frontend is small enough to read (check line counts), read every page in 
 - the API routes the UI actually calls (grep the frontend for its fetch/api helper), and
 - the API routes that exist, especially POST, PATCH and DELETE.
 
-Write routes that exist but are never called are candidate dead ends. Confirm each one in the browser before reporting it. Also note role checks in the API (`can.role(...)` or equivalent), so you can tell when the UI offers actions a role can't take.
+Write routes that exist but are never called are candidate dead ends. Confirm each one in the browser before reporting it. Also read the seed or demo script: API calls it makes that the UI never makes (accepting an agreement, verifying members, creating defaults) are steps a real new user can't do, and the demo hides them. Also note role checks in the API (`can.role(...)` or equivalent), so you can tell when the UI offers actions a role can't take.
 
 ## 4. Walk each journey as its role
 
@@ -48,6 +48,9 @@ For each step, act like the person: arrive, look for what to do, do it, and look
 - **When a journey needs a second person** (a reviewer, an approver), switch users in the same isolated browser context (swap the sign-in token) and act as them. Say in the report which steps you did as whom.
 - **Probe permissions directly.** When the UI offers a button that looks wrong for this role, call the endpoint and record the status code. "The server refuses with 403 conflict_of_interest, but the UI offers the button" is a precise, fixable finding.
 - **Try every branch of a form, not just one.** When a step offers several options (correct, suggest, ask for a test), submit each one. Branches often share a screen but send different values, and one can be broken while another works.
+- **Take the handoff literally.** When a screen hands someone a key, a URL or instructions, try the next step using only what the screen shows.
+- **Follow statuses to where they're used.** For each "approved", "final" or "closed" status, find the code that acts on it, and check what moves a waiting state on (a timer ending, a vote passing), who is told, and whether the UI offers the action too early or never.
+- **Compare Home across roles.** If every role gets the same first page, nobody is told what's due for them.
 - **Check that claimed outcomes are true, not just displayed.** When the app says "fixed", "live" or "credited", verify it at the source: ask the live system the reported question again, read the ledger. The screen can show the right status for something that didn't happen.
 - **Follow the loop to its payoff.** Does the person ever learn what came of their action, and what they earned? A step with no screen at all is a blocker; draw it as one.
 
