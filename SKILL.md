@@ -44,9 +44,11 @@ For each step, act like the person: arrive, look for what to do, do it, and look
 - **Do real actions**: submit, correct, propose, fail on purpose. Most problems show up *after* the click: no confirmation, no link, a status that changes somewhere else, a failure nobody is told about.
 - **Take a screenshot at each step** that has something to show. Note what the user sees, not what the code intends.
 - **Check data as the user experiences it.** Pull the list behind a queue or feed through the API and count: total items, distinct inputs, distinct input-and-output pairs, how many arrive already pre-judged, and the positions of the items that are actually wrong. These numbers make queue findings concrete and comparable between audits.
+- **Shared demo data can't always be reset.** Do irreversible actions (taking a change live, closing a period) last, and list the demo data you created in the report.
 - **When a journey needs a second person** (a reviewer, an approver), switch users in the same isolated browser context (swap the sign-in token) and act as them. Say in the report which steps you did as whom.
 - **Probe permissions directly.** When the UI offers a button that looks wrong for this role, call the endpoint and record the status code. "The server refuses with 403 conflict_of_interest, but the UI offers the button" is a precise, fixable finding.
 - **Try every branch of a form, not just one.** When a step offers several options (correct, suggest, ask for a test), submit each one. Branches often share a screen but send different values, and one can be broken while another works.
+- **Check that claimed outcomes are true, not just displayed.** When the app says "fixed", "live" or "credited", verify it at the source: ask the live system the reported question again, read the ledger. The screen can show the right status for something that didn't happen.
 - **Follow the loop to its payoff.** Does the person ever learn what came of their action, and what they earned? A step with no screen at all is a blocker; draw it as one.
 
 Driving React forms from scripts: set values with the native setter (`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v)`) plus an `input` event. When you dispatch several key events in a row, await between them, because handlers read state from the previous render.
@@ -80,7 +82,8 @@ End with **decisions only the owner can make** (target users, policy, scope), ea
 When an earlier audit exists (often after a round of fixes):
 - **Walk first, compare after.** Do your own walkthrough before you read the earlier report, so it doesn't anchor you. Fixed code may still hint at it: comments like `// C1, C2` or `(R9)` usually name earlier finding IDs.
 - **Use new IDs.** Your R1 is not the earlier R1. Refer to the earlier findings with a prefix (for example `v1-R3`).
-- **Give every earlier finding a status** with evidence: fixed, partly fixed, still open or regressed. Put this in the report's `earlier` table (see the template), and count each status in the chat summary.
+- **Give every earlier finding a status** with evidence: fixed, partly fixed, still open or regressed. Put this in the report's `earlier` table, using the template's keys `fixed`, `partly`, `open` and `regressed`, and count each status in the chat summary.
+- **Test each promise the fixes make.** Read the fix commits' messages and try each claim on more than one path (a new change, a revision, a finished draft). Fixes often cover the path the author tried and miss the others.
 - **Say what's newly visible.** Fixing blockers lets people get further, so new findings often sit *after* the old dead ends. Point that out; it's progress, not failure.
 - **Show clean steps.** A step that now works with no findings is useful information. Keep it on the journey map with severity `n` and an empty findings list. The template prints "No problems found at this step."
 
