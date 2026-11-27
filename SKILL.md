@@ -86,6 +86,8 @@ When an earlier audit exists (often after a round of fixes):
 - **Walk first, compare after.** Do your own walkthrough before you read the earlier report, so it doesn't anchor you. Fixed code may still hint at it: comments like `// C1, C2` or `(R9)` usually name earlier finding IDs.
 - **Use new IDs.** Your R1 is not the earlier R1. Refer to the earlier findings with a prefix (for example `v1-R3`).
 - **Give every earlier finding a status** with evidence: fixed, partly fixed, still open or regressed. Put this in the report's `earlier` table, using the template's keys `fixed`, `partly`, `open` and `regressed`, and count each status in the chat summary.
+- **Walk the path the fixes' tests skip.** Read the tests' setup (clock jumps, seed state, which role acts first): the order or state they never exercise is where fixes break.
+- **Work out group rules at small sizes.** For votes, councils and conflict-of-interest rules, check groups of 1, 2 and 3 members, as in a new community. Demo data with large groups hides deadlocks.
 - **Test each promise the fixes make.** Read the fix commits' messages and try each claim on more than one path (a new change, a revision, a finished draft). Fixes often cover the path the author tried and miss the others.
 - **Say what's newly visible.** Fixing blockers lets people get further, so new findings often sit *after* the old dead ends. Point that out; it's progress, not failure.
 - **Show clean steps.** A step that now works with no findings is useful information. Keep it on the journey map with severity `n` and an empty findings list. The template prints "No problems found at this step."
